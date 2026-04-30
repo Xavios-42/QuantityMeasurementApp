@@ -1,13 +1,26 @@
 public class QuantityMeasurementApp {
-    public enum Unit {
-        FEET, INCH
+    public enum LengthUnit {
+        FEET(12.0),
+        INCH(1.0),
+        YARD(36.0),
+        CENTIMETER(0.393701);
+
+        private final double toInches;
+
+        LengthUnit(double toInches) {
+            this.toInches = toInches;
+        }
+
+        public double toBase(double value) {
+            return value * toInches;
+        }
     }
 
-    public static class Quantity {
+    public static class QuantityLength {
         private final double value;
-        private final Unit unit;
+        private final LengthUnit unit;
 
-        public Quantity(double value, Unit unit) {
+        public QuantityLength(double value, LengthUnit unit) {
             this.value = value;
             this.unit = unit;
         }
@@ -16,22 +29,25 @@ public class QuantityMeasurementApp {
         public boolean equals(Object obj) {
             if (this == obj) return true;
             if (obj == null || getClass() != obj.getClass()) return false;
-            Quantity other = (Quantity) obj;
-            return this.unit == other.unit && Double.compare(this.value, other.value) == 0;
+            QuantityLength other = (QuantityLength) obj;
+            double thisInches = this.unit.toBase(this.value);
+            double otherInches = other.unit.toBase(other.value);
+            return Double.compare(thisInches, otherInches) == 0;
         }
     }
 
-    public static boolean checkEquality(double v1, Unit u1, double v2, Unit u2) {
-        Quantity q1 = new Quantity(v1, u1);
-        Quantity q2 = new Quantity(v2, u2);
+    public static boolean checkEquality(double v1, LengthUnit u1, double v2, LengthUnit u2) {
+        QuantityLength q1 = new QuantityLength(v1, u1);
+        QuantityLength q2 = new QuantityLength(v2, u2);
         return q1.equals(q2);
     }
 
     public static void main(String[] args) {
-        System.out.println("Feet equality (1.0 vs 1.0): " + checkEquality(1.0, Unit.FEET, 1.0, Unit.FEET));
-        System.out.println("Feet equality (1.0 vs 2.0): " + checkEquality(1.0, Unit.FEET, 2.0, Unit.FEET));
-        System.out.println("Inches equality (1.0 vs 1.0): " + checkEquality(1.0, Unit.INCH, 1.0, Unit.INCH));
-        System.out.println("Inches equality (1.0 vs 2.0): " + checkEquality(1.0, Unit.INCH, 2.0, Unit.INCH));
-        System.out.println("Feet vs Inches (1.0 ft vs 1.0 in): " + checkEquality(1.0, Unit.FEET, 1.0, Unit.INCH));
+        System.out.println("1 yard vs 3 feet: " + checkEquality(1.0, LengthUnit.YARD, 3.0, LengthUnit.FEET));
+        System.out.println("1 yard vs 36 inches: " + checkEquality(1.0, LengthUnit.YARD, 36.0, LengthUnit.INCH));
+        System.out.println("2 yards vs 2 yards: " + checkEquality(2.0, LengthUnit.YARD, 2.0, LengthUnit.YARD));
+        System.out.println("2 cm vs 2 cm: " + checkEquality(2.0, LengthUnit.CENTIMETER, 2.0, LengthUnit.CENTIMETER));
+        System.out.println("1 cm vs 0.393701 inches: " + checkEquality(1.0, LengthUnit.CENTIMETER, 0.393701, LengthUnit.INCH));
+        System.out.println("1 cm vs 1 foot: " + checkEquality(1.0, LengthUnit.CENTIMETER, 1.0, LengthUnit.FEET));
     }
 }
