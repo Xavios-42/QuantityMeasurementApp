@@ -15,14 +15,38 @@ public class QuantityMeasurementApp {
         }
     }
 
-    public static void main(String[] args) {
-        Feet f1 = new Feet(1.0);
-        Feet f2 = new Feet(1.0);
-        Feet f3 = new Feet(2.0);
+    public static class Inches {
+        private final double value;
 
-        System.out.println("1.0 ft vs 1.0 ft: " + f1.equals(f2));
-        System.out.println("1.0 ft vs 2.0 ft: " + f1.equals(f3));
-        System.out.println("1.0 ft vs null: " + f1.equals(null));
-        System.out.println("Same reference: " + f1.equals(f1));
+        public Inches(double value) {
+            this.value = value;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (obj == null || getClass() != obj.getClass()) return false;
+            Inches other = (Inches) obj;
+            return Double.compare(this.value, other.value) == 0;
+        }
+    }
+
+    public static boolean checkFeetEquality(double v1, double v2) {
+        Feet f1 = new Feet(v1);
+        Feet f2 = new Feet(v2);
+        return f1.equals(f2);
+    }
+
+    public static boolean checkInchesEquality(double v1, double v2) {
+        Inches i1 = new Inches(v1);
+        Inches i2 = new Inches(v2);
+        return i1.equals(i2);
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Feet equality (1.0 vs 1.0): " + checkFeetEquality(1.0, 1.0));
+        System.out.println("Feet equality (1.0 vs 2.0): " + checkFeetEquality(1.0, 2.0));
+        System.out.println("Inches equality (1.0 vs 1.0): " + checkInchesEquality(1.0, 1.0));
+        System.out.println("Inches equality (1.0 vs 2.0): " + checkInchesEquality(1.0, 2.0));
     }
 }
