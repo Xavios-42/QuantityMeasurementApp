@@ -1,13 +1,16 @@
-enum LengthUnit {
-    FEET(1.0),
-    INCHES(1.0 / 12.0),
-    YARDS(3.0),
-    CENTIMETERS(1.0 / 30.48);
+enum WeightUnit {
+    KILOGRAM(1.0),
+    GRAM(0.001),
+    POUND(0.453592);
 
     private final double factor;
 
-    LengthUnit(double factor) {
+    WeightUnit(double factor) {
         this.factor = factor;
+    }
+
+    double getConversionFactor() {
+        return factor;
     }
 
     double convertToBaseUnit(double value) {
@@ -19,12 +22,12 @@ enum LengthUnit {
     }
 }
 
-final class QuantityLength {
+final class QuantityWeight {
     private final double value;
-    private final LengthUnit unit;
+    private final WeightUnit unit;
     private static final double EPSILON = 1e-6;
 
-    QuantityLength(double value, LengthUnit unit) {
+    QuantityWeight(double value, WeightUnit unit) {
         if (unit == null || !Double.isFinite(value)) {
             throw new IllegalArgumentException();
         }
@@ -36,20 +39,27 @@ final class QuantityLength {
         return value;
     }
 
-    public LengthUnit getUnit() {
+    public WeightUnit getUnit() {
         return unit;
     }
 
-    public QuantityLength convertTo(LengthUnit targetUnit) {
+    public QuantityWeight convertTo(WeightUnit targetUnit) {
         if (targetUnit == null) {
             throw new IllegalArgumentException();
         }
         double base = unit.convertToBaseUnit(value);
         double converted = targetUnit.convertFromBaseUnit(base);
-        return new QuantityLength(converted, targetUnit);
+        return new QuantityWeight(converted, targetUnit);
     }
 
-    public static QuantityLength add(QuantityLength a, QuantityLength b, LengthUnit targetUnit) {
+    public static QuantityWeight add(QuantityWeight a, QuantityWeight b) {
+        if (a == null || b == null) {
+            throw new IllegalArgumentException();
+        }
+        return add(a, b, a.unit);
+    }
+
+    public static QuantityWeight add(QuantityWeight a, QuantityWeight b, WeightUnit targetUnit) {
         if (a == null || b == null || targetUnit == null) {
             throw new IllegalArgumentException();
         }
@@ -58,17 +68,23 @@ final class QuantityLength {
         }
         double baseSum = a.unit.convertToBaseUnit(a.value) + b.unit.convertToBaseUnit(b.value);
         double result = targetUnit.convertFromBaseUnit(baseSum);
-        return new QuantityLength(result, targetUnit);
+        return new QuantityWeight(result, targetUnit);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof QuantityLength)) return false;
-        QuantityLength other = (QuantityLength) o;
+        if (o == null || getClass() != o.getClass()) return false;
+        QuantityWeight other = (QuantityWeight) o;
         double base1 = unit.convertToBaseUnit(value);
         double base2 = other.unit.convertToBaseUnit(other.value);
         return Math.abs(base1 - base2) < EPSILON;
+    }
+
+    @Override
+    public int hashCode() {
+        long bits = Double.doubleToLongBits(unit.convertToBaseUnit(value));
+        return (int) (bits ^ (bits >>> 32));
     }
 
     @Override
@@ -79,13 +95,11 @@ final class QuantityLength {
 
 public class QuantityMeasurementApp {
     public static void main(String[] args) {
-        System.out.println(new QuantityLength(1.0, LengthUnit.FEET).convertTo(LengthUnit.INCHES));
-        System.out.println(QuantityLength.add(new QuantityLength(1.0, LengthUnit.FEET), new QuantityLength(12.0, LengthUnit.INCHES), LengthUnit.FEET));
-        System.out.println(new QuantityLength(36.0, LengthUnit.INCHES).equals(new QuantityLength(1.0, LengthUnit.YARDS)));
-        System.out.println(QuantityLength.add(new QuantityLength(1.0, LengthUnit.YARDS), new QuantityLength(3.0, LengthUnit.FEET), LengthUnit.YARDS));
-        System.out.println(new QuantityLength(2.54, LengthUnit.CENTIMETERS).convertTo(LengthUnit.INCHES));
-        System.out.println(QuantityLength.add(new QuantityLength(5.0, LengthUnit.FEET), new QuantityLength(0.0, LengthUnit.INCHES), LengthUnit.FEET));
-        System.out.println(LengthUnit.FEET.convertToBaseUnit(12.0));
-        System.out.println(LengthUnit.INCHES.convertToBaseUnit(12.0));
+        System.out.println(new QuantityWeight(1.0, WeightUnit.KILOGRAM).equals(new QuantityWeight(1000.0, WeightUnit.GRAM)));
+        System.out.println(new QuantityWeight(2.0, WeightUnit.POUND).convertTo(WeightUnit.KILOGRAM));
+        System.out.println(QuantityWeight.add(new QuantityWeight(1.0, WeightUnit.KILOGRAM), new QuantityWeight(1000.0, WeightUnit.GRAM)));
+        System.out.println(QuantityWeight.add(new QuantityWeight(1.0, WeightUnit.KILOGRAM), new QuantityWeight(1000.0, WeightUnit.GRAM), WeightUnit.GRAM));
+        System.out.println(new QuantityWeight(500.0, WeightUnit.GRAM).equals(new QuantityWeight(0.5, WeightUnit.KILOGRAM)));
+        System.out.println(QuantityWeight.add(new QuantityWeight(2.0, WeightUnit.KILOGRAM), new QuantityWeight(4.0, WeightUnit.POUND), WeightUnit.KILOGRAM));
     }
 }
