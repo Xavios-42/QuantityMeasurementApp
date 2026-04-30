@@ -41,6 +41,17 @@ public class QuantityMeasurementApp {
             return new QuantityLength(converted, targetUnit);
         }
 
+        public QuantityLength add(QuantityLength other) {
+            if (other == null || other.unit == null) {
+                throw new IllegalArgumentException("Invalid operand");
+            }
+            double thisBase = this.unit.toBase(this.value);
+            double otherBase = other.unit.toBase(other.value);
+            double sumBase = thisBase + otherBase;
+            double sumInTargetUnit = this.unit.fromBase(sumBase);
+            return new QuantityLength(sumInTargetUnit, this.unit);
+        }
+
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
@@ -57,23 +68,29 @@ public class QuantityMeasurementApp {
         }
     }
 
-    public static double convert(double value, LengthUnit source, LengthUnit target) {
-        if (source == null || target == null || !Double.isFinite(value)) {
-            throw new IllegalArgumentException("Invalid input");
-        }
-        double baseValue = source.toBase(value);
-        return target.fromBase(baseValue);
-    }
-
     public static void main(String[] args) {
-        System.out.println("1 ft to inches: " + convert(1.0, LengthUnit.FEET, LengthUnit.INCH));
-        System.out.println("3 yards to feet: " + convert(3.0, LengthUnit.YARD, LengthUnit.FEET));
-        System.out.println("36 inches to yards: " + convert(36.0, LengthUnit.INCH, LengthUnit.YARD));
-        System.out.println("1 cm to inches: " + convert(1.0, LengthUnit.CENTIMETER, LengthUnit.INCH));
-        System.out.println("0 ft to inches: " + convert(0.0, LengthUnit.FEET, LengthUnit.INCH));
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength q2 = new QuantityLength(12.0, LengthUnit.INCH);
+        System.out.println("1 ft + 12 in = " + q1.add(q2));
 
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.YARD);
-        QuantityLength q2 = q1.convertTo(LengthUnit.FEET);
-        System.out.println("1 yard converted to feet: " + q2);
+        QuantityLength q3 = new QuantityLength(12.0, LengthUnit.INCH);
+        QuantityLength q4 = new QuantityLength(1.0, LengthUnit.FEET);
+        System.out.println("12 in + 1 ft = " + q3.add(q4));
+
+        QuantityLength q5 = new QuantityLength(1.0, LengthUnit.YARD);
+        QuantityLength q6 = new QuantityLength(3.0, LengthUnit.FEET);
+        System.out.println("1 yd + 3 ft = " + q5.add(q6));
+
+        QuantityLength q7 = new QuantityLength(2.54, LengthUnit.CENTIMETER);
+        QuantityLength q8 = new QuantityLength(1.0, LengthUnit.INCH);
+        System.out.println("2.54 cm + 1 in = " + q7.add(q8));
+
+        QuantityLength q9 = new QuantityLength(5.0, LengthUnit.FEET);
+        QuantityLength q10 = new QuantityLength(0.0, LengthUnit.INCH);
+        System.out.println("5 ft + 0 in = " + q9.add(q10));
+
+        QuantityLength q11 = new QuantityLength(5.0, LengthUnit.FEET);
+        QuantityLength q12 = new QuantityLength(-2.0, LengthUnit.FEET);
+        System.out.println("5 ft + (-2 ft) = " + q11.add(q12));
     }
 }
